@@ -72,6 +72,7 @@ class Incident(BaseModel):
     location: Dict[str, float]
     severity: str
     status: str = "open"  # open, investigating, resolved
+    image_path: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
