@@ -133,10 +133,10 @@ const LandingPage = () => {
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="flex items-center space-x-2 mb-4 md:mb-0">
               <Shield className="w-6 h-6 text-sky-600" />
-              <span className="text-lg font-semibold text-gray-800">SafeVisit</span>
+              <span className="text-lg font-semibold text-gray-800">TravelShield AI</span>
             </div>
             <p className="text-gray-600 text-sm">
-              © 2025 SafeVisit. Powered by AI, Blockchain & Geo-Intelligence.
+              © 2025 TravelShield AI. Powered by AI, Blockchain & Geo-Intelligence.
             </p>
           </div>
         </div>
