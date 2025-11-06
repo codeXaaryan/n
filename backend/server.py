@@ -197,28 +197,64 @@ async def verify_tourist(tourist_id: str):
     }
 
 # Incident Management Routes
-@api_router.post("/incidents", response_model=Incident)
-async def report_incident(input: IncidentCreate):
-    """Report a new incident"""
+@api_router.post("/incidents")
+async def report_incident(
+    tourist_id: str = Form(...),
+    type: str = Form(...),
+    description: str = Form(...),
+    latitude: float = Form(...),
+    longitude: float = Form(...),
+    severity: str = Form(...),
+    image: Optional[UploadFile] = File(None)
+):
+    """Report a new incident with optional image"""
     # Get tourist name
-    tourist = await db.tourists.find_one({"id": input.tourist_id}, {"_id": 0})
+    tourist = await db.tourists.find_one({"id": tourist_id}, {"_id": 0})
     tourist_name = tourist['name'] if tourist else "Unknown"
     
-    incident_data = input.model_dump()
-    incident_data['id'] = str(uuid.uuid4())
-    incident_data['tourist_name'] = tourist_name
-    incident_data['status'] = "open"
-    incident_data['created_at'] = datetime.now(timezone.utc)
-    incident_data['updated_at'] = datetime.now(timezone.utc)
+    incident_id = str(uuid.uuid4())
+    image_path = None
     
-    incident_obj = Incident(**incident_data)
+    # Save image if provided
+    if image:
+        file_ext = image.filename.split('.')[-1]
+        image_filename = f"{incident_id}.{file_ext}"
+        image_path = str(UPLOAD_DIR / image_filename)
+        
+        with open(image_path, "wb") as f:
+            content = await image.read()
+            f.write(content)
     
-    doc = incident_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    doc['updated_at'] = doc['updated_at'].isoformat()
+    incident_data = {
+        'id': incident_id,
+        'tourist_id': tourist_id,
+        'tourist_name': tourist_name,
+        'type': type,
+        'description': description,
+        'location': {'lat': latitude, 'lng': longitude},
+        'severity': severity,
+        'status': "open",
+        'image_path': image_path,
+        'created_at': datetime.now(timezone.utc).isoformat(),
+        'updated_at': datetime.now(timezone.utc).isoformat()
+    }
     
-    await db.incidents.insert_one(doc)
-    return incident_obj
+    await db.incidents.insert_one(incident_data)
+    return incident_data
+
+@api_router.get("/incidents/image/{incident_id}")
+async def get_incident_image(incident_id: str):
+    """Get incident image"""
+    incident = await db.incidents.find_one({"id": incident_id}, {"_id": 0})
+    
+    if not incident or not incident.get('image_path'):
+        raise HTTPException(status_code=404, detail="Image not found")
+    
+    image_path = incident['image_path']
+    if not os.path.exists(image_path):
+        raise HTTPException(status_code=404, detail="Image file not found")
+    
+    return FileResponse(image_path)
 
 @api_router.get("/incidents", response_model=List[Incident])
 async def get_incidents():
