@@ -13,7 +13,7 @@ const LandingPage = () => {
         <nav className="flex justify-between items-center mb-16">
           <div className="flex items-center space-x-2" data-testid="logo">
             <Shield className="w-8 h-8 text-sky-600" />
-            <span className="text-2xl font-bold text-gray-800">SafeVisit</span>
+            <span className="text-2xl font-bold text-gray-800">TravelShield AI</span>
           </div>
           <div className="space-x-4">
             <Button 
